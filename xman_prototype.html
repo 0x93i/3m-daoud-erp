@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>X-MAN — نظام إدارة المخازن والتوريد</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f8f7f4;
+  --bg2:#ffffff;
+  --bg3:#f1f0ec;
+  --border:#e4e2da;
+  --border2:#d0cec5;
+  --text:#1a1a18;
+  --text2:#5a5954;
+  --text3:#9a9890;
+  --green:#1D9E75;
+  --green-bg:#E1F5EE;
+  --green-text:#0F6E56;
+  --red:#A32D2D;
+  --red-bg:#FCEBEB;
+  --amber-bg:#FAEEDA;
+  --amber-text:#854F0B;
+  --blue-bg:#E6F1FB;
+  --blue-text:#185FA5;
+  --radius:8px;
+  --radius-lg:12px;
+}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:210px;background:var(--bg2);border-left:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.logo{padding:18px 16px;border-bottom:1px solid var(--border)}
+.logo-title{font-size:18px;font-weight:700;color:var(--text);letter-spacing:-0.5px}
+.logo-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.nav{flex:1;padding:8px 0;overflow-y:auto}
+.nav-section{font-size:10px;color:var(--text3);padding:14px 14px 5px;text-transform:uppercase;letter-spacing:0.06em}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 14px;cursor:pointer;font-size:13px;color:var(--text2);border-right:2px solid transparent;transition:all 0.12s}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--bg3);color:var(--text);font-weight:600;border-right-color:var(--green)}
+.nav-item svg{width:16px;height:16px;flex-shrink:0;opacity:0.7}
+.nav-item.active svg{opacity:1}
+.user-area{padding:12px 14px;border-top:1px solid var(--border);display:flex;align-items:center;gap:9px}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--green-bg);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--green-text);flex-shrink:0}
+.user-name{font-size:12px;font-weight:600;color:var(--text)}
+.user-role{font-size:10px;color:var(--text3)}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:50px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0}
+.page-title{font-size:15px;font-weight:600;color:var(--text)}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.icon-btn{width:32px;height:32px;border-radius:var(--radius);border:1px solid var(--border);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2)}
+.icon-btn:hover{background:var(--bg3)}
+.content{flex:1;overflow-y:auto;padding:18px 20px}
+
+/* SCREENS */
+.screen{display:none}
+.screen.active{display:block}
+
+/* COMPONENTS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.stats-row-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat-card{background:var(--bg3);border-radius:var(--radius);padding:14px}
+.stat-label{font-size:11px;color:var(--text3);margin-bottom:5px}
+.stat-value{font-size:22px;font-weight:700;color:var(--text)}
+.stat-sub{font-size:10px;color:var(--text3);margin-top:3px}
+
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:14px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-title{font-size:13px;font-weight:600;color:var(--text)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:right;padding:8px 10px;color:var(--text3);font-weight:600;border-bottom:1px solid var(--border);font-size:11px;background:var(--bg3)}
+td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--text)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg3)}
+
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:600}
+.badge-green{background:var(--green-bg);color:var(--green-text)}
+.badge-amber{background:var(--amber-bg);color:var(--amber-text)}
+.badge-red{background:var(--red-bg);color:var(--red)}
+.badge-blue{background:var(--blue-bg);color:var(--blue-text)}
+.badge-gray{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+
+.btn{padding:7px 14px;border-radius:var(--radius);border:1px solid var(--border2);background:transparent;cursor:pointer;font-size:12px;color:var(--text);display:inline-flex;align-items:center;gap:6px;font-family:inherit}
+.btn:hover{background:var(--bg3)}
+.btn-primary{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-primary:hover{background:var(--green-text)}
+.btn-sm{padding:4px 10px;font-size:11px}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+label{font-size:11px;color:var(--text2);font-weight:500}
+input,select{padding:8px 10px;border-radius:var(--radius);border:1px solid var(--border2);background:var(--bg2);color:var(--text);font-size:13px;width:100%;font-family:inherit}
+input:focus,select:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 2px rgba(29,158,117,0.15)}
+
+.divider{height:1px;background:var(--border);margin:12px 0}
+.alert-box{padding:10px 14px;border-radius:var(--radius);background:var(--amber-bg);border:1px solid #FAC775;font-size:12px;color:var(--amber-text);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.mini-list-item{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px}
+.mini-list-item:last-child{border-bottom:none}
+.tag{display:inline-block;padding:2px 8px;border-radius:var(--radius);font-size:10px;border:1px solid var(--border);color:var(--text2)}
+.calc-box{background:var(--bg3);border-radius:var(--radius);padding:12px 14px;font-size:12px}
+.calc-row{display:flex;justify-content:space-between;margin-bottom:4px}
+.calc-row:last-child{margin-bottom:0;padding-top:8px;border-top:1px solid var(--border);font-size:13px;font-weight:600}
+.worker-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)}
+.worker-row:last-child{border-bottom:none;font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+.section-total{display:flex;justify-content:space-between;font-size:13px;font-weight:600;padding:10px 0}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-title">X-MAN</div>
+    <div class="logo-sub">نظام إدارة المخازن والتوريد</div>
+  </div>
+  <div class="nav">
+    <div class="nav-section">الرئيسية</div>
+    <div class="nav-item active" onclick="show('dashboard',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      لوحة التحكم
+    </div>
+
+    <div class="nav-section">التوريد الكبير</div>
+    <div class="nav-item" onclick="show('shipments',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      الشحنات
+    </div>
+    <div class="nav-item" onclick="show('factories',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      المصانع
+    </div>
+    <div class="nav-item" onclick="show('cashflow',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 14h.01M10 14h4"/></svg>
+      التدفقات النقدية
+    </div>
+
+    <div class="nav-section">المخازن</div>
+    <div class="nav-item" onclick="show('suppliers',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      الموردين الصغيرين
+    </div>
+    <div class="nav-item" onclick="show('inventory',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      المخزون والفرز
+    </div>
+    <div class="nav-item" onclick="show('workers',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      العمال
+    </div>
+
+    <div class="nav-section">الحسابات</div>
+    <div class="nav-item" onclick="show('accounts',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      حسابات الموردين
+    </div>
+    <div class="nav-item" onclick="show('custody',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+      العُهد والكاش
+    </div>
+  </div>
+  <div class="user-area">
+    <div class="avatar">عد</div>
+    <div>
+      <div class="user-name">عم داود</div>
+      <div class="user-role">أدمن — صلاحيات كاملة</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="page-title" id="page-title">لوحة التحكم</div>
+    <div class="topbar-right">
+      <button class="icon-btn" title="إشعارات">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </button>
+      <button class="icon-btn" title="إعدادات">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="screen active" id="screen-dashboard">
+      <div class="alert-box">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        تنبيه: مورد رقم 3 "أبو سامي" لم يُسجَّل هذا الأسبوع — تحقق من الكمية
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">صافي الأرباح (هذا الأسبوع)</div><div class="stat-value" style="color:var(--green)">١٥,٢٠٠ ج</div><div class="stat-sub">↑ أعلى من الأسبوع الماضي</div></div>
+        <div class="stat-card"><div class="stat-label">إجمالي المشتريات</div><div class="stat-value">١٣٠,٠٠٠ ج</div><div class="stat-sub">٤ شحنات هذا الأسبوع</div></div>
+        <div class="stat-card"><div class="stat-label">إجمالي المبيعات</div><div class="stat-value">١٥٠,٠٠٠ ج</div><div class="stat-sub">مصنعان نشطان</div></div>
+        <div class="stat-card"><div class="stat-label">الكاش المتاح</div><div class="stat-value">٤٢,٥٠٠ ج</div><div class="stat-sub">عهدة شكري: ١٢,٠٠٠ ج</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><div class="card-title">آخر الشحنات</div><span class="badge badge-blue">هذا الأسبوع</span></div>
+          <table>
+            <tr><th>رقم الشحنة</th><th>المصنع</th><th>الوزن الصافي</th><th>الحالة</th></tr>
+            <tr><td>#٠٠١٢</td><td>مصنع النور</td><td>٤٠ طن</td><td><span class="badge badge-green">مُسلَّم</span></td></tr>
+            <tr><td>#٠٠١١</td><td>مصنع الأمل</td><td>٣٢ طن</td><td><span class="badge badge-green">مُسلَّم</span></td></tr>
+            <tr><td>#٠٠١٠</td><td>مصنع النور</td><td>٢٨ طن</td><td><span class="badge badge-amber">في الطريق</span></td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">حالة المخزون اليوم</div></div>
+          <div class="mini-list-item"><span>بضاعة بيضاء (للتصدير)</span><span style="font-weight:700;color:var(--green)">١٨ طن</span></div>
+          <div class="mini-list-item"><span>بضاعة ألوان</span><span style="font-weight:700">٩ طن</span></div>
+          <div class="mini-list-item"><span>بضاعة خضراء</span><span style="font-weight:700">٨ طن</span></div>
+          <div class="mini-list-item"><span>زبالة / هدر</span><span style="font-weight:700;color:var(--red)">٥ طن</span></div>
+          <div class="divider"></div>
+          <div class="section-total"><span>الإجمالي الداخل</span><span>٤٠ طن ✓</span></div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><div class="card-title">العمال النشطين</div></div>
+          <div class="worker-row"><span>أحمد محمد</span><div style="display:flex;gap:6px;align-items:center"><span class="pill">٥ أيام</span><span class="badge badge-amber">سحب ٢٠٠ ج</span></div></div>
+          <div class="worker-row"><span>محمود علي</span><div style="display:flex;gap:6px;align-items:center"><span class="pill">٤ أيام</span><span class="badge badge-green">لا سُلَف</span></div></div>
+          <div class="worker-row"><span>كريم سامي</span><div style="display:flex;gap:6px;align-items:center"><span class="pill">٦ أيام</span><span class="badge badge-amber">سحب ٣٥٠ ج</span></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">الموردين الصغيرين</div><span class="badge badge-gray">تسوية الأسبوع</span></div>
+          <div class="mini-list-item"><span>أبو خالد</span><span style="color:var(--red);font-weight:700">مديون بـ ١,٢٠٠ ج</span></div>
+          <div class="mini-list-item"><span>الحاج مصطفى</span><span style="color:var(--green);font-weight:700">له ٨٠٠ ج</span></div>
+          <div class="mini-list-item"><span>عم سيد</span><span style="color:var(--text3)">متعادل</span></div>
+          <div class="mini-list-item"><span>أبو سامي</span><span style="color:var(--red);font-weight:700">مديون بـ ٦٠٠ ج</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHIPMENTS -->
+    <div class="screen" id="screen-shipments">
+      <div class="stats-row-3">
+        <div class="stat-card"><div class="stat-label">الوزن الإجمالي</div><div class="stat-value">٤٥,٠٠٠ كيلو</div></div>
+        <div class="stat-card"><div class="stat-label">الوزن الصافي (بعد الخصم)</div><div class="stat-value" style="color:var(--green)">٤٣,٢٠٠ كيلو</div><div class="stat-sub">نسبة الخصم ٤٪</div></div>
+        <div class="stat-card"><div class="stat-label">صافي الربح</div><div class="stat-value" style="color:var(--green)">١٦,٢٠٠ ج</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">تسجيل شحنة جديدة</div><button class="btn btn-primary btn-sm">+ شحنة جديدة</button></div>
+        <div class="form-row">
+          <div class="form-group"><label>المورد (جاي منين)</label><select><option>أبو خالد</option><option>الحاج مصطفى</option><option>عم سيد</option></select></div>
+          <div class="form-group"><label>المصنع (رايح لفين)</label><select><option>مصنع النور</option><option>مصنع الأمل</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>الوزن الإجمالي (كيلو)</label><input type="number" id="gross" placeholder="45000" oninput="calcShipment()"/></div>
+          <div class="form-group"><label>كمية الخصم من الوزن (كيلو)</label><input type="number" id="deduct" placeholder="1800" oninput="calcShipment()"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>سعر الكيلو للمورد (تكلفة الشراء)</label><input type="number" id="buy_price" placeholder="3.00" step="0.01" oninput="calcShipment()"/></div>
+          <div class="form-group"><label>سعر الكيلو للمصنع (سعر البيع)</label><input type="number" id="sell_price" placeholder="3.50" step="0.01" oninput="calcShipment()"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>مصاريف التشغيل — تحميل (ج)</label><input type="number" id="op1" placeholder="1500" oninput="calcShipment()"/></div>
+          <div class="form-group"><label>مصاريف التشغيل — بنزين + نقل (ج)</label><input type="number" id="op2" placeholder="2000" oninput="calcShipment()"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>عمال (ج)</label><input type="number" id="op3" placeholder="1000" oninput="calcShipment()"/></div>
+          <div class="form-group"><label>مصاريف أخرى (ج)</label><input type="number" id="op4" placeholder="500" oninput="calcShipment()"/></div>
+        </div>
+        <div class="calc-box" id="calc-result">
+          <div class="calc-row"><span style="color:var(--text2)">الوزن الصافي</span><span>أدخل البيانات أولاً</span></div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn">إلغاء</button>
+          <button class="btn btn-primary">حفظ الشحنة</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">سجل الشحنات</div></div>
+        <table>
+          <tr><th>#</th><th>التاريخ</th><th>المورد</th><th>المصنع</th><th>وزن صافي</th><th>سعر الكيلو</th><th>إجمالي المبيعات</th><th>صافي الربح</th><th>الحالة</th></tr>
+          <tr><td>#٠٠١٢</td><td>١١/٦</td><td>أبو خالد</td><td>النور</td><td>٤٣.٢ طن</td><td>٣.٥ ج</td><td>١٥١,٢٠٠ ج</td><td style="color:var(--green);font-weight:600">١٦,٢٠٠ ج</td><td><span class="badge badge-green">مُسلَّم</span></td></tr>
+          <tr><td>#٠٠١١</td><td>٨/٦</td><td>الحاج مصطفى</td><td>الأمل</td><td>٣١.٥ طن</td><td>٣.٤ ج</td><td>١٠٧,١٠٠ ج</td><td style="color:var(--green);font-weight:600">١٢,١٠٠ ج</td><td><span class="badge badge-green">مُسلَّم</span></td></tr>
+          <tr><td>#٠٠١٠</td><td>٥/٦</td><td>عم سيد</td><td>النور</td><td>٢٧.٨ طن</td><td>٣.٤ ج</td><td>٩٤,٥٢٠ ج</td><td style="color:var(--green);font-weight:600">٩,٥٢٠ ج</td><td><span class="badge badge-amber">في الطريق</span></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- FACTORIES -->
+    <div class="screen" id="screen-factories">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><div class="card-title">مصنع النور</div><span class="badge badge-green">نشط</span></div>
+          <div class="mini-list-item"><span style="color:var(--text2)">إجمالي الشحنات</span><span style="font-weight:600">٢٢ شحنة</span></div>
+          <div class="mini-list-item"><span style="color:var(--text2)">إجمالي الكميات</span><span style="font-weight:600">٨٧٠ طن</span></div>
+          <div class="mini-list-item"><span style="color:var(--text2)">المبالغ المستحقة لي</span><span style="font-weight:700;color:var(--red)">٤٥,٠٠٠ ج</span></div>
+          <div class="mini-list-item"><span style="color:var(--text2)">آخر دفعة وصلت</span><span>٥/٦/٢٠٢٥</span></div>
+          <div class="divider"></div>
+          <div class="card-title" style="margin-bottom:10px;font-size:12px">تسجيل فلوس وصلت من المصنع</div>
+          <div class="form-row">
+            <div class="form-group"><label>المبلغ (ج)</label><input type="number" placeholder="20000"/></div>
+            <div class="form-group"><label>طريقة الاستلام</label><select><option>كاش</option><option>تحويل بنكي</option><option>شيك</option><option>إنستا باي</option></select></div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center">تسجيل الاستلام</button>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">مصنع الأمل</div><span class="badge badge-green">نشط</span></div>
+          <div class="mini-list-item"><span style="color:var(--text2)">إجمالي الشحنات</span><span style="font-weight:600">١٨ شحنة</span></div>
+          <div class="mini-list-item"><span style="color:var(--text2)">إجمالي الكميات</span><span style="font-weight:600">٦٢٠ طن</span></div>
+          <div class="mini-list-item"><span style="color:var(--text2)">المبالغ المستحقة لي</span><span style="font-weight:700;color:var(--red)">٢٨,٥٠٠ ج</span></div>
+          <div class="mini-list-item"><span style="color:var(--text2)">آخر دفعة وصلت</span><span>٣/٦/٢٠٢٥</span></div>
+          <div class="divider"></div>
+          <div class="card-title" style="margin-bottom:10px;font-size:12px">سجل الدفعات — مصنع الأمل</div>
+          <table style="font-size:11px">
+            <tr><th>التاريخ</th><th>شحنة</th><th>الكمية</th><th>المبلغ</th><th>طريقة</th></tr>
+            <tr><td>٥/٦</td><td>#٠٠١١</td><td>٣١.٥ ط</td><td>١٠٧,١٠٠ ج</td><td><span class="badge badge-blue">تحويل</span></td></tr>
+            <tr><td>١/٦</td><td>#٠٠٠٩</td><td>٢٥ ط</td><td>٨٧,٥٠٠ ج</td><td><span class="badge badge-green">كاش</span></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CASHFLOW -->
+    <div class="screen" id="screen-cashflow">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">إجمالي الوارد</div><div class="stat-value" style="color:var(--green)">٢٣٠,٠٠٠ ج</div></div>
+        <div class="stat-card"><div class="stat-label">إجمالي الصادر</div><div class="stat-value" style="color:var(--red)">١٩٥,٠٠٠ ج</div></div>
+        <div class="stat-card"><div class="stat-label">صافي التدفق</div><div class="stat-value">٣٥,٠٠٠ ج</div></div>
+        <div class="stat-card"><div class="stat-label">الكاش الفعلي في الإيد</div><div class="stat-value">٤٢,٥٠٠ ج</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">تسجيل حركة نقدية جديدة</div></div>
+        <div class="form-row">
+          <div class="form-group"><label>النوع</label><select><option>وارد (فلوس جاية)</option><option>صادر (فلوس خارجة)</option></select></div>
+          <div class="form-group"><label>طريقة الدفع / الاستلام</label><select><option>كاش</option><option>إنستا باي</option><option>محفظة إلكترونية</option><option>تحويل بنكي</option><option>شيك</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>المبلغ (ج)</label><input type="number" placeholder="5000"/></div>
+          <div class="form-group"><label>مرتبط بـ</label><select><option>شحنة #٠٠١٢</option><option>مصنع النور</option><option>مصنع الأمل</option><option>مورد — أبو خالد</option><option>مصاريف تشغيل</option><option>أخرى</option></select></div>
+        </div>
+        <div class="form-group" style="margin-bottom:10px"><label>ملاحظة (اختياري)</label><input type="text" placeholder="وصف الحركة..."/></div>
+        <button class="btn btn-primary">تسجيل الحركة</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">سجل الحركات اليومي</div></div>
+        <table>
+          <tr><th>التاريخ</th><th>البيان</th><th>نوع</th><th>طريقة</th><th>مبلغ</th><th>الرصيد التراكمي</th></tr>
+          <tr><td>١١/٦</td><td>مبيعات شحنة #٠٠١٢ — مصنع النور</td><td><span class="badge badge-green">وارد</span></td><td>تحويل</td><td style="color:var(--green);font-weight:600">+١٥١,٢٠٠</td><td style="font-weight:600">٤٢,٥٠٠</td></tr>
+          <tr><td>١٠/٦</td><td>مصاريف تشغيل عربية</td><td><span class="badge badge-red">صادر</span></td><td>كاش</td><td style="color:var(--red);font-weight:600">-٥,٠٠٠</td><td>٣٦,٣٠٠</td></tr>
+          <tr><td>٩/٦</td><td>دفعة لأبو خالد</td><td><span class="badge badge-red">صادر</span></td><td>كاش</td><td style="color:var(--red);font-weight:600">-١٢,٠٠٠</td><td>٤١,٣٠٠</td></tr>
+          <tr><td>٨/٦</td><td>مبيعات شحنة #٠٠١١ — مصنع الأمل</td><td><span class="badge badge-green">وارد</span></td><td>إنستا باي</td><td style="color:var(--green);font-weight:600">+١٠٧,١٠٠</td><td>٥٣,٣٠٠</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- SUPPLIERS -->
+    <div class="screen" id="screen-suppliers">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><div class="card-title">قائمة الموردين الصغيرين</div><button class="btn btn-primary btn-sm">+ إضافة مورد</button></div>
+          <table>
+            <tr><th>الاسم</th><th>القطاع</th><th>الأرضية الحالية</th><th>رصيده</th><th></th></tr>
+            <tr><td>أبو خالد</td><td><span class="tag">قطاع أ</span></td><td>٤٥,٠٠٠ ج</td><td style="color:var(--red);font-weight:600">مديون ١,٢٠٠</td><td><button class="btn btn-sm" onclick="show('sup-detail',null)">عرض</button></td></tr>
+            <tr><td>الحاج مصطفى</td><td><span class="tag">قطاع ب</span></td><td>٣٠,٠٠٠ ج</td><td style="color:var(--green);font-weight:600">له ٨٠٠</td><td><button class="btn btn-sm">عرض</button></td></tr>
+            <tr><td>عم سيد</td><td><span class="tag">قطاع أ</span></td><td>٢٥,٠٠٠ ج</td><td style="color:var(--text3)">متعادل</td><td><button class="btn btn-sm">عرض</button></td></tr>
+            <tr><td>أبو سامي</td><td><span class="tag">قطاع ج</span></td><td>٢٠,٠٠٠ ج</td><td style="color:var(--red);font-weight:600">مديون ٦٠٠</td><td><button class="btn btn-sm">عرض</button></td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">حساب أبو خالد — الأسبوع الحالي</div><span class="badge badge-gray">٥–١١ يونيو</span></div>
+          <div class="mini-list-item"><span style="color:var(--text2)">الأرضية الافتتاحية للأسبوع</span><span style="font-weight:700">٥٠,٠٠٠ ج</span></div>
+          <div class="mini-list-item"><span style="color:var(--text2)">بضاعة الأسبوع (ثمن شغله)</span><span style="font-weight:700;color:var(--green)">١٠,٠٠٠ ج</span></div>
+          <div class="mini-list-item"><span style="color:var(--text2)">سحب وسط الأسبوع</span><span style="color:var(--red);font-weight:600">-٥,٠٠٠ ج</span></div>
+          <div class="mini-list-item"><span style="color:var(--text2)">خصم من الأرضية</span><span style="color:var(--red);font-weight:600">-٥,٠٠٠ ج</span></div>
+          <div class="divider"></div>
+          <div class="section-total"><span>الأرضية للأسبوع الجديد</span><span style="color:var(--green)">٤٥,٠٠٠ ج</span></div>
+          <div class="divider"></div>
+          <div class="card-title" style="margin-bottom:10px;font-size:12px">تسجيل سحب وسط الأسبوع</div>
+          <div class="form-row">
+            <div class="form-group"><label>المبلغ (ج)</label><input type="number" placeholder="1000"/></div>
+            <div class="form-group"><label>التاريخ</label><input type="date"/></div>
+          </div>
+          <button class="btn" style="width:100%;justify-content:center">تسجيل السحب</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- INVENTORY -->
+    <div class="screen" id="screen-inventory">
+      <div class="alert-box">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        تنبيه: نسبة الهدر هذا الشهر ١٨٪ — أعلى من الطبيعي (١٠–١٥٪). تحقق من المخزون.
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">إجمالي الداخل اليوم</div><div class="stat-value">٤٠ طن</div></div>
+        <div class="stat-card"><div class="stat-label">بيضاء — للتصدير</div><div class="stat-value" style="color:var(--green)">١٨ طن</div></div>
+        <div class="stat-card"><div class="stat-label">ألوان + خضراء</div><div class="stat-value">١٧ طن</div></div>
+        <div class="stat-card"><div class="stat-label">هدر / زبالة</div><div class="stat-value" style="color:var(--red)">٥ طن</div><div class="stat-sub">١٢.٥٪ من الإجمالي</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">تسجيل فرز يومي</div></div>
+        <div class="form-row">
+          <div class="form-group"><label>الكمية الداخلة اليوم (كيلو)</label><input type="number" id="inv_total" placeholder="5000" oninput="calcInv()"/></div>
+          <div class="form-group"><label>المورد</label><select><option>أبو خالد</option><option>عم سيد</option><option>أبو سامي</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>بيضاء — للتصدير (كيلو)</label><input type="number" id="inv_white" placeholder="0" oninput="calcInv()"/></div>
+          <div class="form-group"><label>ألوان (كيلو)</label><input type="number" id="inv_color" placeholder="0" oninput="calcInv()"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>خضراء (كيلو)</label><input type="number" id="inv_green" placeholder="0" oninput="calcInv()"/></div>
+          <div class="form-group"><label>زبالة / هدر (كيلو)</label><input type="number" id="inv_waste" placeholder="0" oninput="calcInv()"/></div>
+        </div>
+        <div class="calc-box" id="inv-result">
+          <div class="calc-row"><span style="color:var(--text2)">مجموع الفرز</span><span>—</span></div>
+          <div class="calc-row"><span style="color:var(--text2)">الفرق عن الكمية الداخلة</span><span>—</span></div>
+        </div>
+        <div style="margin-top:10px;display:flex;justify-content:flex-end;gap:8px">
+          <button class="btn">إلغاء</button>
+          <button class="btn btn-primary">حفظ الفرز</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- WORKERS -->
+    <div class="screen" id="screen-workers">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><div class="card-title">سجل العمال</div><button class="btn btn-primary btn-sm">+ عامل جديد</button></div>
+          <table>
+            <tr><th>الاسم</th><th>الأيام</th><th>اليومية</th><th>السُلَف</th><th>المستحق</th><th></th></tr>
+            <tr><td>أحمد محمد</td><td>٥</td><td>٢٥٠ ج</td><td style="color:var(--red)">٢٠٠ ج</td><td style="color:var(--green);font-weight:600">١,٠٥٠ ج</td><td><button class="btn btn-sm">عرض</button></td></tr>
+            <tr><td>محمود علي</td><td>٤</td><td>٢٥٠ ج</td><td style="color:var(--text3)">—</td><td style="color:var(--green);font-weight:600">١,٠٠٠ ج</td><td><button class="btn btn-sm">عرض</button></td></tr>
+            <tr><td>كريم سامي</td><td>٦</td><td>٢٥٠ ج</td><td style="color:var(--red)">٣٥٠ ج</td><td style="color:var(--green);font-weight:600">١,١٥٠ ج</td><td><button class="btn btn-sm">عرض</button></td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">تقرير أحمد محمد</div><span class="badge badge-gray">الأسبوع الحالي</span></div>
+          <div class="mini-list-item"><span style="color:var(--text2)">أجر اليومية</span><span>٢٥٠ ج / يوم</span></div>
+          <div class="mini-list-item"><span style="color:var(--text2)">أيام العمل هذا الأسبوع</span><span style="font-weight:700">٥ أيام</span></div>
+          <div class="mini-list-item"><span style="color:var(--text2)">إجمالي الأجر</span><span style="font-weight:700">١,٢٥٠ ج</span></div>
+          <div class="mini-list-item"><span style="color:var(--text2)">سُلَف مسحوبة</span><span style="color:var(--red);font-weight:600">-٢٠٠ ج</span></div>
+          <div class="divider"></div>
+          <div class="section-total"><span>المستحق عند التقفيل</span><span style="color:var(--green)">١,٠٥٠ ج</span></div>
+          <div class="divider"></div>
+          <div class="form-row">
+            <div class="form-group"><label>تسجيل يوم عمل</label><input type="date"/></div>
+            <div class="form-group"><label>تسجيل سُلفة (ج)</label><input type="number" placeholder="200"/></div>
+          </div>
+          <button class="btn" style="width:100%;justify-content:center">تسجيل</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACCOUNTS -->
+    <div class="screen" id="screen-accounts">
+      <div class="alert-box" style="background:var(--blue-bg);border-color:#B5D4F4;color:var(--blue-text)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        هذه الصفحة للأدمن فقط — عم داود هو الوحيد اللي يقدر يشوف ويعدل الحسابات دي
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">دفتر حسابات الموردين</div></div>
+        <table>
+          <tr><th>المورد</th><th>الأرضية الكلية</th><th>ثمن البضاعة</th><th>فلوس مدفوعة</th><th>سُلَف</th><th>الرصيد النهائي</th><th>الحالة</th></tr>
+          <tr><td>أبو خالد</td><td>٥٠,٠٠٠</td><td>١٠,٠٠٠</td><td>٨,٠٠٠</td><td>٥,٠٠٠</td><td style="color:var(--red);font-weight:700">مديون ١,٢٠٠</td><td><span class="badge badge-green">منتظم</span></td></tr>
+          <tr><td>الحاج مصطفى</td><td>٣٠,٠٠٠</td><td>٨,٥٠٠</td><td>٩,٣٠٠</td><td>٠</td><td style="color:var(--green);font-weight:700">له ٨٠٠</td><td><span class="badge badge-amber">يستحق دفعة</span></td></tr>
+          <tr><td>عم سيد</td><td>٢٥,٠٠٠</td><td>٦,٢٠٠</td><td>٦,٢٠٠</td><td>٠</td><td style="color:var(--text3);font-weight:600">متعادل</td><td><span class="badge badge-gray">متعادل</span></td></tr>
+          <tr><td>أبو سامي</td><td>٢٠,٠٠٠</td><td>٥,٨٠٠</td><td>٥,٢٠٠</td><td>٠</td><td style="color:var(--red);font-weight:700">مديون ٦٠٠</td><td><span class="badge badge-green">منتظم</span></td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">تسجيل دفعة لمورد</div></div>
+        <div class="form-row">
+          <div class="form-group"><label>المورد</label><select><option>أبو خالد</option><option>الحاج مصطفى</option><option>عم سيد</option></select></div>
+          <div class="form-group"><label>المبلغ (ج)</label><input type="number" placeholder="5000"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>طريقة الدفع</label><select><option>كاش</option><option>تحويل بنكي</option><option>إنستا باي</option></select></div>
+          <div class="form-group"><label>التاريخ</label><input type="date"/></div>
+        </div>
+        <button class="btn btn-primary">تسجيل الدفعة</button>
+      </div>
+    </div>
+
+    <!-- CUSTODY -->
+    <div class="screen" id="screen-custody">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><div class="card-title">عهدة شكري — مخزن ١</div><span class="badge badge-amber">متبقي ١٢,٠٠٠ ج</span></div>
+          <div class="mini-list-item"><span style="color:var(--text2)">استلم من عم داود</span><span style="font-weight:700">٢٥,٠٠٠ ج</span></div>
+          <div class="mini-list-item"><span style="color:var(--text2)">صرف للعمال</span><span style="color:var(--red);font-weight:600">-٨,٠٠٠ ج</span></div>
+          <div class="mini-list-item"><span style="color:var(--text2)">صرف للموردين</span><span style="color:var(--red);font-weight:600">-٥,٠٠٠ ج</span></div>
+          <div class="divider"></div>
+          <div class="section-total"><span>المتبقي في العهدة</span><span style="color:var(--green)">١٢,٠٠٠ ج</span></div>
+          <div class="divider"></div>
+          <div class="card-title" style="margin-bottom:10px;font-size:12px">تفاصيل الصرف — تسجيل تلقائي في حساباتهم</div>
+          <table style="font-size:11px">
+            <tr><th>التاريخ</th><th>صُرف لـ</th><th>البيان</th><th>المبلغ</th></tr>
+            <tr><td>١١/٦</td><td>أحمد محمد</td><td>سُلفة أسبوعية</td><td style="color:var(--red)">٢٠٠ ج</td></tr>
+            <tr><td>١٠/٦</td><td>أبو خالد</td><td>دفعة جزئية</td><td style="color:var(--red)">٣,٠٠٠ ج</td></tr>
+            <tr><td>٩/٦</td><td>كريم سامي</td><td>سُلفة</td><td style="color:var(--red)">٣٥٠ ج</td></tr>
+            <tr><td>٨/٦</td><td>الحاج مصطفى</td><td>دفعة بضاعة</td><td style="color:var(--red)">٢,٠٠٠ ج</td></tr>
+          </table>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">منح عهدة جديدة</div></div>
+            <div class="form-group" style="margin-bottom:10px"><label>المسؤول</label><select><option>شكري — مخزن ١</option><option>مسؤول مخزن ٢</option></select></div>
+            <div class="form-group" style="margin-bottom:10px"><label>المبلغ (ج)</label><input type="number" placeholder="10000"/></div>
+            <div class="form-group" style="margin-bottom:10px"><label>طريقة التسليم</label><select><option>كاش</option><option>تحويل</option></select></div>
+            <button class="btn btn-primary" style="width:100%;justify-content:center">منح العهدة</button>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">تسجيل صرفية من العهدة</div></div>
+            <div class="form-row">
+              <div class="form-group"><label>صُرف لـ</label><select><option>عامل</option><option>مورد صغير</option><option>مصاريف تشغيل</option></select></div>
+              <div class="form-group"><label>الاسم</label><select><option>أحمد محمد</option><option>أبو خالد</option><option>كريم سامي</option></select></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>المبلغ (ج)</label><input type="number" placeholder="500"/></div>
+              <div class="form-group"><label>التاريخ</label><input type="date"/></div>
+            </div>
+            <button class="btn" style="width:100%;justify-content:center">تسجيل الصرفية</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script>
+const titles={dashboard:'لوحة التحكم',shipments:'الشحنات',factories:'المصانع',cashflow:'التدفقات النقدية',suppliers:'الموردين الصغيرين',inventory:'المخزون والفرز',workers:'العمال',accounts:'حسابات الموردين',custody:'العُهد والكاش'};
+
+function show(id,el){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  var screen=document.getElementById('screen-'+id);
+  if(screen)screen.classList.add('active');
+  if(el)el.classList.add('active');
+  document.getElementById('page-title').textContent=titles[id]||id;
+}
+
+function v(id){return parseFloat(document.getElementById(id).value)||0;}
+function fmt(n){return n.toLocaleString('ar-EG',{minimumFractionDigits:0,maximumFractionDigits:0})+' ج';}
+
+function calcShipment(){
+  var gross=v('gross'),deduct=v('deduct'),buy=v('buy_price'),sell=v('sell_price');
+  var op=v('op1')+v('op2')+v('op3')+v('op4');
+  var net=gross-deduct;
+  var pct=gross>0?(deduct/gross*100).toFixed(1):0;
+  var cost=net*buy;var revenue=net*sell;var profit=revenue-cost-op;
+  var r=document.getElementById('calc-result');
+  if(!gross){r.innerHTML='<div class="calc-row"><span style="color:var(--text2)">الوزن الصافي</span><span>أدخل البيانات أولاً</span></div>';return;}
+  r.innerHTML=
+    '<div class="calc-row"><span style="color:var(--text2)">الوزن الصافي</span><span style="font-weight:600">'+net.toLocaleString()+' كيلو (خصم '+pct+'٪)</span></div>'+
+    '<div class="calc-row"><span style="color:var(--text2)">تكلفة المشتريات</span><span>'+fmt(cost)+'</span></div>'+
+    '<div class="calc-row"><span style="color:var(--text2)">إجمالي المبيعات</span><span>'+fmt(revenue)+'</span></div>'+
+    '<div class="calc-row"><span style="color:var(--text2)">مصاريف التشغيل</span><span style="color:var(--red)">-'+fmt(op)+'</span></div>'+
+    '<div class="calc-row"><span>صافي الربح</span><span style="color:'+(profit>=0?'var(--green)':'var(--red)')+';font-weight:700">'+fmt(profit)+'</span></div>';
+}
+
+function calcInv(){
+  var total=v('inv_total');
+  var sum=v('inv_white')+v('inv_color')+v('inv_green')+v('inv_waste');
+  var diff=sum-total;
+  var r=document.getElementById('inv-result');
+  var diffColor=diff===0?'var(--green)':diff>0?'var(--red)':'var(--amber-text)';
+  var diffText=diff===0?'✓ متطابق':diff>0?'زيادة '+Math.abs(diff).toLocaleString()+' كيلو':'نقص '+Math.abs(diff).toLocaleString()+' كيلو';
+  r.innerHTML=
+    '<div class="calc-row"><span style="color:var(--text2)">مجموع الفرز</span><span style="font-weight:600">'+sum.toLocaleString()+' كيلو</span></div>'+
+    '<div class="calc-row"><span>الفرق عن الكمية الداخلة</span><span style="color:'+diffColor+';font-weight:700">'+diffText+'</span></div>';
+}
+</script>
+</body>
+</html>
